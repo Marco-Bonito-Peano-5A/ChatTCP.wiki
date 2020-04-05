@@ -24,3 +24,5 @@ I SocketWorker, per "funzionare", hanno bisogno di affiancarsi ad un Thread.
 Questo Thread verrà invece generato dopo la creazione del SocketWorker.
 L'utilizzo dei SocketWorker è cruciale Il motivo della loro importanza sta nel loro compito Il loro modo di lavorare permette di memorizzare tutti i client che hanno avuto accesso al server, e cosa più importante nel caso in cui più client volessero accedere alla stessa risorsa contemporaneamente il codice implementativo dovrà rendere "Synchronized" il metodo che permetterà quell'accesso.
 Synchronized significa sincronizzare gli accessi ad una determinata risorsa, a tal fine di evitare "incidenti".
+
+
