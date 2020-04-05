@@ -1,0 +1,64 @@
+
+Da quante classi è composto?
+
+Il seguente programma è assemblato da 2 classi master per un totale di 5 sotto classi:
+
+[MASTER]ClientTCP
+
+                 [SOTTOCLASSE]ClientTesto.java
+              
+                 [SOTTOCLASSE]Listener.java
+[MASTER]ServerTCP
+
+                 [SOTTOCLASSE]MessageManager.java
+              
+                 [SOTTOCLASSE]ServerTCP.java
+              
+                 [SOTTOCLASSE]socketWorker.java
+Qual è lo scopo delle classi?
+
+CLIENT: Il client deve sapere l'indirizzo ip del server a cui si è collegato e il numero della porta nella quale deve comunicare. Successivamente, per iniziare la comunicazione con il server, è necessario creare un Socket dedicato al client.
+
+Ma cosa significa creare/dichiarare un Socket in Java? Basti pensare al programma che si vuole utilizzare (nel mio caso ho usato il linguaggio di programmazione "Java" offerto dall'IDE "NetBeans"). Ogni programma, quando gli viene dato l'apposito comando per la creazione di un Socket, andrà a "richiedere" un Socket direttamente al nostro sistema operativo.
+In questo Socket dovranno essere immessi due dati importanti, l'indirizzo di ip del server e la porta dichiarati precedentemente. Dopodiché bisognerà sfruttare i flussi per rendere possibile la comunicazione.
+
+Per capire meglio cosa sono e a cosa servono i flussi prenderò come esempio un nastro trasportatore, proprio come quello presente nei supermercati per trasportare i tuoi acquisti direttamente alla cassiera. Immaginiamo questo nastro trasportare, e immaginiamo anche che ci siano delle persone, ai suoi lati, che hanno l'incarico di aggiungere qualcosa ad ogni "pezzo" che passa sul nastro (come una catena di montaggio). Adesso convertiamo questo esempio astratto nell'esempio pratico… Il nastro sarebbe il nostro "canale di comunicazione" al quale dovremo connetterci. Mentre le persone presenti ai lati del nastro sarebbero i programmi o sotto-programmi che man mano che passano i pezzi, ovvero le informazione di Input/Output, gli aggiungono informazioni. Come si è già intuito, tutto questo processo non funzionerebbe se non fosse collegato ad un dispositivo fisico del sistema. I flussi, anche detti "stream", possono sia leggere da un canale di comunicazione (Input) che scriverci (Output), rispettivamente, "InputStream" e "OutputStream". Una loro caratteristica importante è che possono lavorare su dati di tipo "byte", quindi se si vuole trasferire un qualsiasi dato sarà necessario "convertirlo" appunto in byte (un dato può essere semplice testo, oppure un'immagine o un suono…).
+Infine per interrompere la connessione basterà chiudere il Socket
+
+SERVER: E' necessario sapere innanzitutto che il server dovrà sempre rimanere in "ascolto", ciò significa che il codice che lo andrà a sviluppare dovrà ciclare ininterrottamente. Al momento io conosco due modi per interrompere tale processo (ciclo), uno è quello di chiuderlo direttamente da Java mentre l'altro è quello di fare in modo che, alla ricezione di una certa Stringa, venga interrotto. Il server, a differenza del client, deve connettersi solamente ad una porta e la stessa dev'essere conosciuta da tutti i client che vogliono avviare una comunicazione con esso. Dunque anche il server necessita di richiedere un Socket (che chiameremo serverSocket) al sistema per iniziare una o più comunicazioni. Premesso questo passiamo alla spiegazione vera e propria. Come sappiamo, un server che rimane in ascolto può accettare le richieste di comunicazione di svariati client, ma servirli non ci sarà lui "in persona" bensì verranno creati dei Thread (che chiameremo SocketWorker) che si occuperanno di servire il client. Quindi se io fossi un client che si sta collegando ad un server egli mi dirotterà verso un SocketWorker, che verrà generato appositamente per me. I SocketWorker, per "funzionare", hanno bisogno di affiancarsi ad un Thread. Questo Thread verrà invece generato dopo la creazione del SocketWorker. L'utilizzo dei SocketWorker è cruciale. Il motivo della loro importanza sta nel loro compito. Il loro modo di lavorare permette di memorizzare tutti i client che hanno avuto accesso al server, e cosa più importante nel caso in cui più client volessero accedere alla stessa risorsa contemporaneamente il codice implementativo dovrà rendere "Synchronized" il metodo che permetterà quell'accesso. Synchronized significa sincronizzare gli accessi ad una determinata risorsa, a tal fine di evitare "incidenti".
+
+Creazione delle classi passo passo
+
+ClientTesto:
+
+Dichiarare il nome dell'host
+Dichiarare il numero della porta alla quale ci si vuole connettere
+Ricavare l'indirizzo IP dell'host tramite la linea di comando
+Creare il socket (necessario per l'avvio della connessione)
+Creare un sistema di ascoltatori [usando la classe "Listener"]
+Creare la connessione al SocketServer sfruttando le classi "PrintWriter" (invio di un testo ad un writer o un OutputStream) e "OutputStream" (il quale riceve i dati sotto forma di byte per poi spedirli in un flusso)
+Dichiarare l'input dell'utente
+Visualizza il prompt
+Listener:
+
+Dichiarare una socket dedicata al client
+Creare il costruttore per la socket
+Dichiarare un buffer in grado di leggere i dati in entrata verso il client
+Creare un ciclo che permetta di scrivere verso il server
+Chiudere la connessione
+ServerTCP:
+
+Dichiarare il numero di porta alla quale devono connettersi tutti i client per potersi collegare
+Creare un ciclo che permetta, ad ogni client collegato, di avere un thread (SocketWorker) che permetta al server di avviare una comunicazione con più client contemporaneamente
+Chiudere la connessione
+SocketWorker:
+
+Dichiarare il socket del client, il printwriter out (flusso d'uscita), l'array messagemanager e creare il costruttore del socket worker per inizializzare le variabili
+Creare la funzione da lanciare ogni volta che viene creato un nuovo thread
+MessageManager:
+
+Dichiaro la stringa "messaggio" (da dedicare all'ultimo messaggio ricevuto da un client)
+Dichiaro la lista dei workers che vengono creati (usando un ArrayList)
+Creare la funzione che mi permette di aggiungere un client alla lista
+Creare la funzione che mi permetta di rimuovere un client dalla lista
+Creo la funzione "synchronized" che sincronizza tutti i messaggi inviati simultaneamente di modo da non ricevere conflitti
